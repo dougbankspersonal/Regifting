@@ -1,9 +1,10 @@
 define([
   "sharedJavascript/cards",
   "sharedJavascript/debugLog",
+  "sharedJavascript/genericUtils",
   "javascript/gameInfo",
   "dojo/domReady!",
-], function (cards, debugLogModule, gameInfo) {
+], function (cards, debugLogModule, genericUtils, gameInfo) {
   var debugLog = debugLogModule.debugLog;
   //-----------------------------------
   //
@@ -18,6 +19,9 @@ define([
   //-----------------------------------
   var gCardConfigs = null;
   var gCardSpecialConfigs = null;
+
+  var gNonScreentopSpecialCount = 3;
+  var gNonScreentopNormalCount = 4;
 
   const gCardSpecialTemplates = [
     {
@@ -79,6 +83,8 @@ define([
   }
 
   function generateCardConfigs() {
+    var queryParams = genericUtils.getCommonQueryParams();
+
     if (gCardConfigs !== null) {
       return gCardConfigs;
     }
@@ -86,11 +92,22 @@ define([
 
     var playerlessGiftConfigs = getPlayerlessGiftConfigs();
 
-    for (var i = 0; i < gameInfo.numPlayers; i++) {
+    var numPlayers;
+    var cardCount;
+    if (queryParams.isScreentop) {
+      cardCount = 1;
+      numPlayers = gameInfo.numPlayers;
+    } else {
+      cardCount = gNonScreentopNormalCount;
+      numPlayers = 4;
+    }
+
+    for (var i = 0; i < numPlayers; i++) {
       for (var j = 0; j < playerlessGiftConfigs.length; j++) {
         var playerlessGiftConfig = playerlessGiftConfigs[j];
         var cardConfig = structuredClone(playerlessGiftConfig);
         cardConfig.playerIndex = i;
+        cardConfig.count = cardCount;
 
         debugLog(
           "generateCardConfigs",
@@ -102,16 +119,23 @@ define([
       }
     }
 
-    for (var i = 0; i < gameInfo.numPlayers; i++) {
+    if (queryParams.isScreentop) {
+      cardCount = 1;
+    } else {
+      cardCount = gNonScreentopSpecialCount;
+    }
+
+    for (var i = 0; i < numPlayers; i++) {
       for (var j = 0; j < gCardSpecialTemplates.length; j++) {
         var cardSpecialTemplate = gCardSpecialTemplates[j];
         var cardSpecialConfig = structuredClone(cardSpecialTemplate);
         cardSpecialConfig.playerIndex = i;
+        cardSpecialConfig.count = cardCount;
 
         debugLog(
           "generateCardSpecialConfigs",
           "cardSpecialConfig = ",
-          JSON.stringify(cardSpecialConfig),
+          JSON.stringify(cardConfig),
         );
 
         gCardConfigs.push(cardSpecialConfig);
