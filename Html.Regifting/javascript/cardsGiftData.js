@@ -12,16 +12,15 @@ define([
   //
   //-----------------------------------
 
-  //-----------------------------------
+  //----------------------------------
   //
   // Global state.
   //
   //-----------------------------------
   var gCardConfigs = null;
-  var gCardSpecialConfigs = null;
 
   var gNonScreentopSpecialCount = 3;
-  var gNonScreentopNormalCount = 4;
+  var gNonScreentopNormalCount = 5;
 
   const gCardSpecialTemplates = [
     {
